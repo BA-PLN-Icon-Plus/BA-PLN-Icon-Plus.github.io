@@ -405,26 +405,19 @@
       triggerBtn.disabled = true;
     }
 
-    let host = null;
     try {
       const source = $('baPaper');
-      host = document.createElement('div');
-      host.style.position = 'fixed';
-      host.style.left = '0';
-      host.style.top = '0';
-      host.style.width = '794px';
-      host.style.height = '0';
-      host.style.overflow = 'hidden';
-      host.style.pointerEvents = 'none';
-      host.style.zIndex = '-1';
+      const naturalH = source.scrollHeight;
 
       const clone = source.cloneNode(true);
       clone.removeAttribute('id');
       clone.style.width = '794px';
       clone.style.minHeight = '1118px';
+      clone.style.height = '1118px';
       clone.style.boxShadow = 'none';
       clone.style.margin = '0';
       clone.style.background = '#ffffff';
+      clone.style.overflow = 'hidden';
 
       // Pada mode lokal file://, gunakan fallback SVG agar canvas tidak kena blokir CORS
       if (window.location.protocol === 'file:') {
@@ -437,17 +430,13 @@
       }
       clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
 
-      host.appendChild(clone);
-      document.body.appendChild(host);
-
-      // Pastikan konten muat dalam tepat 1 halaman A4 (tinggi maks 1118px pada lebar 794px)
-      const naturalH = clone.scrollHeight;
-      if (naturalH > 1118) {
+      // Jika isi dokumen melebihi 1 halaman A4 (1122px), skalakan proporsional agar tetap pas 1 halaman
+      if (naturalH > 1122) {
         const ratio = 1110 / naturalH;
         clone.style.transformOrigin = 'top left';
         clone.style.transform = `scale(${ratio.toFixed(4)})`;
+        clone.style.height = `${naturalH}px`;
       }
-      clone.style.height = '1118px';
 
       const opt = {
         margin: 0,
@@ -457,9 +446,6 @@
           scale: 2,
           useCORS: true,
           backgroundColor: '#ffffff',
-          width: 794,
-          height: 1118,
-          windowWidth: 794,
           scrollX: 0,
           scrollY: 0,
         },
@@ -477,7 +463,6 @@
       showToast(`Gagal mengunduh PDF otomatis (${err.message}). Membuka dialog cetak...`);
       window.print();
     } finally {
-      if (host && host.parentNode) host.parentNode.removeChild(host);
       $('btnDownloadPdf').disabled = false;
       $('btnDownloadPdfText').textContent = prevBtnText;
       if (triggerBtn && triggerBtn !== $('btnDownloadPdf')) {
