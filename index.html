@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document Generator — PLN Icon Plus</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="brand">
+          <div class="brand-logo-badge">
+            <img src="assets/logo-pln-iconplus.png" alt="Logo PLN Icon Plus" class="brand-logo-img" />
+          </div>
+          <div>
+            <h1 class="brand-title">Document Generator</h1>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-container">
+      <div class="main-grid">
+        <!-- LEFT PANEL: FORM BIODATA -->
+        <section class="card form-panel" aria-label="Formulir Pengisian Biodata BA">
+          <div class="panel-header">
+            <div>
+              <h2>Formulir Biodata &amp; Pekerjaan</h2>
+              <p>Semua field bertanda <span class="req">*</span> wajib diisi. Data otomatis tersinkronisasi ke seluruh bagian dokumen.</p>
+            </div>
+          </div>
+
+          <form id="baForm" novalidate>
+            <!-- Bagian 1: Jenis Dokumen & Nomor Surat -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">1</span>
+                Jenis Berita Acara &amp; Penomoran Surat
+              </h3>
+
+              <div class="form-group">
+                <label class="form-label">Jenis Dokumen <span class="req">*</span></label>
+                <div class="segmented">
+                  <div>
+                    <input type="radio" id="jenisBAST" name="jenis_ba" value="BAST" checked />
+                    <label for="jenisBAST">
+                      <strong>BAST</strong>
+                      <span>Berita Acara Serah Terima</span>
+                    </label>
+                  </div>
+                  <div>
+                    <input type="radio" id="jenisBAPS" name="jenis_ba" value="BAPS" />
+                    <label for="jenisBAPS">
+                      <strong>BAPS</strong>
+                      <span>Berita Acara Pekerjaan Selesai</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="nomorUrutBa">Nomor Urut Surat <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="nomorUrutBa"
+                    class="form-control"
+                    placeholder="Contoh: 40197"
+                    maxlength="20"
+                    required
+                  />
+                  <p id="err_nomorUrutBa" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="kodeKlasifikasi">Kode Klasifikasi Surat &amp; Tahun <span class="req">*</span></label>
+                  <div class="klasifikasi-row">
+                    <input
+                      type="text"
+                      id="kodeKlasifikasi"
+                      class="form-control"
+                      value="BA/AGA.02.01/IC010205"
+                      required
+                    />
+                    <select id="tahunSurat" class="form-control" aria-label="Tahun Surat">
+                      <option value="2026" selected>2026</option>
+                      <option value="2027">2027</option>
+                      <option value="2028">2028</option>
+                      <option value="2029">2029</option>
+                      <option value="2030">2030</option>
+                    </select>
+                  </div>
+                  <p id="err_kodeKlasifikasi" class="field-error"></p>
+                </div>
+              </div>
+
+              <div class="nomor-preview-box">
+                Format Nomor Surat Lengkap: <strong id="nomorSuratPreview">No. _____.BA/AGA.02.01/IC010205/2026</strong>
+              </div>
+            </div>
+
+            <!-- Bagian 2: Detail Pekerjaan & Jadwal -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">2</span>
+                Detail Pekerjaan, Jadwal &amp; Lampiran
+              </h3>
+
+              <div class="form-group">
+                <label class="form-label" for="namaPekerjaan">Nama Pekerjaan <span class="req">*</span></label>
+                <textarea
+                  id="namaPekerjaan"
+                  class="form-control"
+                  rows="2"
+                  placeholder="Contoh: Produksi dan Penayangan Filler Tausiah Islami dan Program Dialog Bersama PLN Mobile"
+                  required
+                ></textarea>
+                <p id="err_namaPekerjaan" class="field-error"></p>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="noSp2k">Nomor SP2K <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="noSp2k"
+                    class="form-control"
+                    placeholder="Contoh: 4500028901"
+                    required
+                  />
+                  <p id="err_noSp2k" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="persentasePembayaran">Persentase Pembayaran <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="persentasePembayaran"
+                    class="form-control"
+                    value="100%"
+                    placeholder="Contoh: 100%"
+                    required
+                  />
+                  <p id="err_persentasePembayaran" class="field-error"></p>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="noPoSap">No. PO SAP (Opsional — Form BAPS)</label>
+                  <input
+                    type="text"
+                    id="noPoSap"
+                    class="form-control"
+                    placeholder="Kosongkan jika tidak ada"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="noPerjanjian">No. Perjanjian (Opsional)</label>
+                  <input
+                    type="text"
+                    id="noPerjanjian"
+                    class="form-control"
+                    placeholder="Bila ada"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="noAmandemen">No. Amandemen (Opsional)</label>
+                  <input
+                    type="text"
+                    id="noAmandemen"
+                    class="form-control"
+                    placeholder="Bila ada"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="tanggalBa">Tanggal Tanda Tangan BA (Opsional)</label>
+                  <input type="date" id="tanggalBa" class="form-control" />
+                  <p class="field-hint">Kosongkan agar otomatis mengikuti Tanggal Realisasi.</p>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="jadwalSelesai">Jadwal Selesai (SP2K) <span class="req">*</span></label>
+                  <input type="date" id="jadwalSelesai" class="form-control" required />
+                  <p id="err_jadwalSelesai" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="tanggalRealisasi">Tanggal Realisasi / BA <span class="req">*</span></label>
+                  <input type="date" id="tanggalRealisasi" class="form-control" required />
+                  <p id="err_tanggalRealisasi" class="field-error"></p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sanksiPersen">Persentase Sanksi <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="sanksiPersen"
+                  class="form-control"
+                  value="0%"
+                  placeholder="Contoh: 0%"
+                  required
+                />
+                <p class="field-hint">Otomatis <code>0%</code> jika tidak terlambat; dapat disesuaikan jika terdapat denda keterlambatan.</p>
+                <p id="err_sanksiPersen" class="field-error"></p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Syarat Penyerahan Pekerjaan &amp; Cek List Lampiran</label>
+                <div id="lampiranEditorList" class="lampiran-list"></div>
+                <button type="button" id="btnAddLampiran" class="btn btn-secondary btn-sm">
+                  + Tambah Syarat Lampiran
+                </button>
+              </div>
+            </div>
+
+            <!-- Bagian 3: Biodata Pelaksana Pekerjaan (Pihak Kedua) -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">3</span>
+                Biodata Pelaksana Pekerjaan (Pihak Kedua)
+              </h3>
+
+              <div class="sync-note">
+                Nama Perusahaan, Nama PIC, dan Jabatan otomatis tersinkronisasi di header, badan surat, hingga blok tanda tangan untuk mencegah salah ketik.
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="namaPelaksana">Nama Perusahaan Pelaksana <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="namaPelaksana"
+                  class="form-control"
+                  placeholder="Contoh: PT Sinergi Makmur Komunika"
+                  required
+                />
+                <p id="err_namaPelaksana" class="field-error"></p>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="pihak2Nama">Nama Penandatangan (PIC) <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="pihak2Nama"
+                    class="form-control"
+                    placeholder="Contoh: Adam Nasrullah"
+                    required
+                  />
+                  <p id="err_pihak2Nama" class="field-error"></p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pihak2Jabatan">Jabatan Penandatangan <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="pihak2Jabatan"
+                    class="form-control"
+                    placeholder="Contoh: Direktur"
+                    required
+                  />
+                  <p id="err_pihak2Jabatan" class="field-error"></p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pihak2Alamat">Alamat Lengkap Perusahaan <span class="req">*</span></label>
+                <textarea
+                  id="pihak2Alamat"
+                  class="form-control"
+                  rows="2"
+                  placeholder="Contoh: South Quarter Tower A, Lt. 18th Unit D-G Jl. R.A Kartini Kav. 8 Kel. Cilandak Barat, Kec. Cilandak Jakarta Selatan DKI Jakarta"
+                  required
+                ></textarea>
+                <p id="err_pihak2Alamat" class="field-error"></p>
+              </div>
+            </div>
+
+            <!-- Bagian 4: Direksi Pekerjaan (Pihak Pertama) -->
+            <details class="section-details">
+              <summary>
+                <span>4. Direksi Pekerjaan — Pihak Pertama (Preset PLN Icon Plus)</span>
+                <span class="details-sub">Klik untuk ubah jika perlu</span>
+              </summary>
+              <div class="details-body">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="pihak1Nama">Nama Direksi Pekerjaan</label>
+                    <input type="text" id="pihak1Nama" class="form-control" value="Hasti Triana Putri" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pihak1Jabatan">Jabatan</label>
+                    <input
+                      type="text"
+                      id="pihak1Jabatan"
+                      class="form-control"
+                      value="Manager Penjualan dan Kemitraan PLN Mobile"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pihak1Alamat">Alamat</label>
+                  <input
+                    type="text"
+                    id="pihak1Alamat"
+                    class="form-control"
+                    value="Jl. KH. Abdul Rochim No. 1 Kuningan Barat, Mampang Jakarta Selatan 12710"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pihak1Perusahaan">Instansi yang Diwakili</label>
+                  <input type="text" id="pihak1Perusahaan" class="form-control" value="PT Indonesia Comnets Plus" />
+                </div>
+              </div>
+            </details>
+
+            <!-- Bagian 5: Pengiriman File ke Email User -->
+            <div class="form-section">
+              <h3 class="section-title">
+                <span class="section-badge">5</span>
+                Pengiriman File ke Email User
+              </h3>
+
+              <div class="form-group">
+                <label class="form-label" for="emailUser">Email Tujuan Pengiriman <span class="req">*</span></label>
+                <input
+                  type="email"
+                  id="emailUser"
+                  class="form-control"
+                  placeholder="nama@perusahaan.com"
+                  required
+                />
+                <p id="err_emailUser" class="field-error"></p>
+              </div>
+            </div>
+
+            <button type="submit" id="btnSubmitForm" class="btn btn-accent">
+              Kirim Sekarang
+            </button>
+          </form>
+        </section>
+
+        <!-- RIGHT PANEL: LIVE A4 DOCUMENT PREVIEW -->
+        <section class="card preview-panel" aria-label="Pratinjau Dokumen BA A4">
+          <div class="preview-toolbar">
+            <div class="preview-toolbar-left">
+              <h3>Live Preview Dokumen (Format A4)</h3>
+            </div>
+          </div>
+
+          <div class="paper-viewport">
+            <article id="baPaper" class="ba-paper">
+              <!-- Logo Header (Resmi dari Form BAPS ver 2.0.docx) -->
+              <div class="ba-logo-wrap">
+                <img
+                  id="logoOfficialImg"
+                  src="assets/logo-pln-iconplus.png"
+                  class="ba-logo-custom"
+                  alt="Logo PLN Icon Plus"
+                  onerror="this.style.display='none'; document.getElementById('logoSvgFallback').style.display='';"
+                />
+                <svg
+                  id="logoSvgFallback"
+                  style="display: none;"
+                  width="195"
+                  height="52"
+                  viewBox="0 0 240 64"
+                  xmlns="http://www.w3.org/2000/svg"
+                  role="img"
+                  aria-label="Logo PLN Icon Plus"
+                >
+                  <rect x="6" y="6" width="48" height="52" fill="#FFF200" rx="2" />
+                  <path d="M13 21 H47 M13 31 H47 M13 41 H47" stroke="#00AEEF" stroke-width="2.4" />
+                  <polygon points="34,10 21,33 30,33 25,53 40,28 31,28" fill="#E31E24" />
+                  <text x="66" y="33" font-family="Calibri, Arial, sans-serif" font-size="25" font-weight="800" fill="#00AEEF">PLN</text>
+                  <text x="66" y="53" font-family="Calibri, Arial, sans-serif" font-size="18.5" font-weight="600" fill="#6B7280">Icon Plus</text>
+                </svg>
+              </div>
+
+              <!-- Document Title & Number -->
+              <h2 class="ba-title">
+                <span id="pvTitle" class="hl-yellow">BERITA ACARA SERAH TERIMA</span>
+              </h2>
+              <p class="ba-number">
+                No. <span id="pvNomorUrut" class="hl-gray">40197</span>.<span id="pvKodeKlasifikasi">BA/AGA.02.01/IC010205</span>/<span id="pvTahun">2026</span>
+              </p>
+
+              <!-- Header Metadata -->
+              <table class="ba-meta-table">
+                <tbody>
+                  <tr>
+                    <td class="ba-meta-label">Pekerjaan</td>
+                    <td class="ba-meta-colon">:</td>
+                    <td><span id="pvPekerjaanHeader" class="hl-cyan">Produksi dan Penayangan Filler Tausiah Islami dan Program Dialog Bersama PLN Mobile</span></td>
+                    <td id="pvPoSapCell" style="width: 190px; text-align: right; white-space: nowrap; display: none;">No PO SAP : <span id="pvNoPoSap"></span></td>
+                  </tr>
+                  <tr>
+                    <td class="ba-meta-label">No. SP2K</td>
+                    <td class="ba-meta-colon">:</td>
+                    <td id="pvNoSp2k" colspan="2">4500028901</td>
+                  </tr>
+                  <tr id="pvRowPerjanjian" style="display: none;">
+                    <td class="ba-meta-label">No. Perjanjian</td>
+                    <td class="ba-meta-colon">:</td>
+                    <td id="pvNoPerjanjian" colspan="2"></td>
+                  </tr>
+                  <tr id="pvRowAmandemen" style="display: none;">
+                    <td class="ba-meta-label">No. Amandemen</td>
+                    <td class="ba-meta-colon">:</td>
+                    <td id="pvNoAmandemen" colspan="2"></td>
+                  </tr>
+                  <tr>
+                    <td class="ba-meta-label">Pelaksana Pekerjaan</td>
+                    <td class="ba-meta-colon">:</td>
+                    <td colspan="2"><span id="pvPelaksanaHeader" class="hl-red">PT Sinergi Makmur Komunika</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Main Summary Table -->
+              <table class="ba-main-table">
+                <colgroup>
+                  <col style="width: 24%;" />
+                  <col style="width: 17%;" />
+                  <col style="width: 16%;" />
+                  <col style="width: 31%;" />
+                  <col style="width: 12%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Pekerjaan</th>
+                    <th>Jadwal Selesai</th>
+                    <th>Persentase Pembayaran sesuai SP2K/Perjanjian</th>
+                    <th>Syarat Penyerahan Pekerjaan</th>
+                    <th>Cek List Lampiran</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <span id="pvPekerjaanTabel" class="hl-cyan">Produksi dan Penayangan Filler Tausiah Islami dan Program Dialog Bersama PLN Mobile</span>
+                    </td>
+                    <td class="ba-jadwal-cell">
+                      <div class="ba-jadwal-row">
+                        <span id="pvJadwalSelesai" class="hl-purple">27 Oktober 2026</span>
+                      </div>
+                      <div class="ba-jadwal-row">Realisasi Penyelesaian</div>
+                      <div class="ba-jadwal-row">
+                        <span id="pvTanggalRealisasiTabel">23 September 2026</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;">
+                      <span id="pvPersentasePembayaran">100%</span>
+                    </td>
+                    <td style="vertical-align: top;">
+                      <ol id="pvSyaratList" class="ba-syarat-list"></ol>
+                    </td>
+                    <td id="pvChecklistList" class="ba-checklist-col"></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Opening Paragraph -->
+              <p class="ba-paragraph">
+                Pada hari <span id="pvTanggalTerbilang" class="hl-green">Rabu tanggal Dua Puluh Tiga bulan September tahun Dua Ribu Dua Puluh Enam (23-09-2026)</span>, kami yang bertandatangan di bawah ini :
+              </p>
+
+              <!-- First Party -->
+              <table class="ba-party-table">
+                <tbody>
+                  <tr>
+                    <td class="ba-party-label">Nama</td>
+                    <td class="ba-party-colon">:</td>
+                    <td id="pvPihak1Nama">Hasti Triana Putri</td>
+                  </tr>
+                  <tr>
+                    <td class="ba-party-label">Jabatan</td>
+                    <td class="ba-party-colon">:</td>
+                    <td id="pvPihak1Jabatan">Manager Penjualan dan Kemitraan PLN Mobile</td>
+                  </tr>
+                  <tr>
+                    <td class="ba-party-label">Alamat</td>
+                    <td class="ba-party-colon">:</td>
+                    <td id="pvPihak1Alamat">Jl. KH. Abdul Rochim No. 1 Kuningan Barat, Mampang Jakarta Selatan 12710</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="ba-party-closing">
+                dalam hal ini sebagai <strong>Direksi Pekerjaan</strong> yang mewakili <strong id="pvPihak1Perusahaan">PT Indonesia Comnets Plus.</strong>
+              </p>
+
+              <!-- Second Party -->
+              <table class="ba-party-table">
+                <tbody>
+                  <tr>
+                    <td class="ba-party-label">Nama</td>
+                    <td class="ba-party-colon">:</td>
+                    <td id="pvPihak2Nama">Adam Nasrullah</td>
+                  </tr>
+                  <tr>
+                    <td class="ba-party-label">Jabatan</td>
+                    <td class="ba-party-colon">:</td>
+                    <td id="pvPihak2Jabatan">Direktur</td>
+                  </tr>
+                  <tr>
+                    <td class="ba-party-label">Alamat</td>
+                    <td class="ba-party-colon">:</td>
+                    <td id="pvPihak2Alamat">South Quarter Tower A, Lt. 18th Unit D-G Jl. R.A Kartini Kav. 8 Kel. Cilandak Barat, Kec. Cilandak Jakarta Selatan DKI Jakarta</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="ba-party-closing">
+                dalam hal ini sebagai yang dikuasakan mewakili <span id="pvPelaksanaPihak2" class="hl-red">PT Sinergi Makmur Komunika</span> selaku Pelaksana Pekerjaan.
+              </p>
+
+              <!-- Completion Statement -->
+              <p class="ba-paragraph">
+                Dengan ini menyatakan bahwa <span id="pvPelaksanaPernyataan" class="hl-red">PT Sinergi Makmur Komunika</span> telah selesai melaksanakan pekerjaan tersebut di atas per tanggal <span id="pvTanggalRealisasiPernyataan" class="hl-green">23 September 2026</span> dengan perincian sebagaimana terlampir dengan hasil <strong>BAIK</strong> <span id="pvKeterlambatanTeks"><em>serta tidak mengalami keterlambatan selama 0 (nol) hari kalender.</em></span>
+              </p>
+
+              <p class="ba-sanksi">
+                Dikenakan Sanksi sebesar <span id="pvSanksiPersen">0%</span>
+              </p>
+
+              <!-- Signatures -->
+              <div class="ba-signatures">
+                <div>
+                  <span id="pvSigPihak1Nama" class="ba-sig-name">Hasti Triana Putri</span>
+                  <p id="pvSigPihak1Jabatan" class="ba-sig-role">Manager Penjualan dan Kemitraan PLN Mobile</p>
+                </div>
+                <div>
+                  <span id="pvSigPihak2Nama" class="ba-sig-name">Adam Nasrullah</span>
+                  <p class="ba-sig-role">
+                    <span id="pvSigPihak2Jabatan">Direktur</span>
+                    <span id="pvSigPelaksana" class="hl-red">PT Sinergi Makmur Komunika</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- MODAL: KONFIRMASI KIRIM -->
+    <div id="confirmSubmitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmSubmitTitle">
+      <div class="modal modal-confirm">
+        <div class="modal-header">
+          <h3 id="confirmSubmitTitle">Konfirmasi Pengiriman</h3>
+          <button type="button" id="btnCloseConfirmModal" class="modal-close" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="confirm-question">Apakah sudah benar?</p>
+          <div id="confirmSubmitSummary" class="confirm-summary"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnConfirmNo" class="btn btn-secondary">Tidak</button>
+          <button type="button" id="btnConfirmYes" class="btn btn-primary">Iya</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: STATUS BUFFERING & BERHASIL TERKIRIM -->
+    <div id="statusModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="statusLabel">
+      <div class="modal modal-status">
+        <div class="status-visual">
+          <div id="statusSpinner" class="status-spinner" aria-hidden="true"></div>
+          <div id="statusCheck" class="status-check" hidden aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div id="statusErrorIcon" class="status-error-icon" hidden aria-hidden="true">!</div>
+        </div>
+        <p id="statusLabel" class="status-label">Mohon tunggu</p>
+        <p id="statusSub" class="status-sub" hidden></p>
+        <div id="statusCloseWrap" class="status-close-wrap" hidden>
+          <button type="button" id="btnCloseStatusModal" class="btn btn-primary">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="terbilang.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
