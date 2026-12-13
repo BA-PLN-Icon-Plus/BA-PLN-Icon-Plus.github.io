@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document Generator — PLN Icon Plus</title>
+    <link rel="icon" type="image/png" href="assets/logo-pln-iconplus.png" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -350,6 +351,16 @@
             <div class="preview-toolbar-left">
               <h3>Live Preview Dokumen (Format A4)</h3>
             </div>
+            <div class="preview-toolbar-actions">
+              <button type="button" id="btnDownloadPdf" class="btn btn-primary btn-sm">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="btnDownloadPdfText">Download PDF</span>
+              </button>
+            </div>
           </div>
 
           <div class="paper-viewport">
@@ -579,6 +590,7 @@
         <p id="statusLabel" class="status-label">Mohon tunggu</p>
         <p id="statusSub" class="status-sub" hidden></p>
         <div id="statusCloseWrap" class="status-close-wrap" hidden>
+          <button type="button" id="btnDownloadPdfAfterSend" class="btn btn-secondary" hidden>Download PDF</button>
           <button type="button" id="btnCloseStatusModal" class="btn btn-primary">Tutup</button>
         </div>
       </div>
@@ -586,6 +598,7 @@
 
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="terbilang.js"></script>
     <script src="app.js"></script>
   </body>

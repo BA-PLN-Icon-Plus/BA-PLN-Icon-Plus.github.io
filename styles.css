@@ -437,13 +437,18 @@ textarea {
 
 .status-close-wrap {
   margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .status-spinner[hidden],
 .status-check[hidden],
 .status-error-icon[hidden],
 .status-sub[hidden],
-.status-close-wrap[hidden] {
+.status-close-wrap[hidden],
+#btnDownloadPdfAfterSend[hidden] {
   display: none;
 }
 

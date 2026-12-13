@@ -319,7 +319,7 @@
     }
   }
 
-  function validateForm() {
+  function validateForm(requireEmail = true) {
     clearErrors();
     const v = readFormValues();
     let firstInvalidId = null;
@@ -350,11 +350,13 @@
       fail('pihak2Alamat', 'Alamat perusahaan pelaksana wajib diisi dengan lengkap.');
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!v.email_user) {
-      fail('emailUser', 'Email tujuan pengiriman wajib diisi.');
-    } else if (!emailRegex.test(v.email_user)) {
-      fail('emailUser', 'Format email tidak valid.');
+    if (requireEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!v.email_user) {
+        fail('emailUser', 'Email tujuan pengiriman wajib diisi.');
+      } else if (!emailRegex.test(v.email_user)) {
+        fail('emailUser', 'Format email tidak valid.');
+      }
     }
 
     if (firstInvalidId) {
@@ -363,6 +365,126 @@
       return false;
     }
     return true;
+  }
+
+  function buildPdfFileName(v) {
+    const jenis = v.jenis_ba === 'BAPS' ? 'BAPS' : 'BAST';
+    const nomor = (v.nomor_urut_ba || 'Draft').replace(/[^A-Za-z0-9-]+/g, '_');
+    const slug =
+      (v.nama_pelaksana || 'Vendor')
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40) || 'Vendor';
+    return `${jenis}_${nomor}_${slug}.pdf`;
+  }
+
+  // Download langsung file PDF 1 halaman A4 dari pratinjau dokumen
+  let isDownloadingPdf = false;
+
+  async function downloadPdfDirectly(triggerBtn) {
+    if (isDownloadingPdf) return;
+    if (!validateForm(false)) {
+      showToast('Lengkapi biodata dokumen terlebih dahulu sebelum mengunduh PDF.');
+      return;
+    }
+
+    const v = readFormValues();
+    const fileName = buildPdfFileName(v);
+
+    if (typeof window.html2pdf !== 'function') {
+      showToast('Pustaka PDF sedang tidak tersedia — menggunakan dialog cetak browser.');
+      window.print();
+      return;
+    }
+
+    isDownloadingPdf = true;
+    const prevBtnText = $('btnDownloadPdfText').textContent;
+    $('btnDownloadPdf').disabled = true;
+    $('btnDownloadPdfText').textContent = 'Menyiapkan PDF...';
+    if (triggerBtn && triggerBtn !== $('btnDownloadPdf')) {
+      triggerBtn.disabled = true;
+    }
+
+    let host = null;
+    try {
+      const source = $('baPaper');
+      host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '0';
+      host.style.top = '0';
+      host.style.width = '794px';
+      host.style.height = '0';
+      host.style.overflow = 'hidden';
+      host.style.pointerEvents = 'none';
+      host.style.zIndex = '-1';
+
+      const clone = source.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.width = '794px';
+      clone.style.minHeight = '1118px';
+      clone.style.boxShadow = 'none';
+      clone.style.margin = '0';
+      clone.style.background = '#ffffff';
+
+      // Pada mode lokal file://, gunakan fallback SVG agar canvas tidak kena blokir CORS
+      if (window.location.protocol === 'file:') {
+        const imgEl = clone.querySelector('#logoOfficialImg');
+        const svgEl = clone.querySelector('#logoSvgFallback');
+        if (imgEl && svgEl) {
+          imgEl.style.display = 'none';
+          svgEl.style.display = '';
+        }
+      }
+      clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+
+      host.appendChild(clone);
+      document.body.appendChild(host);
+
+      // Pastikan konten muat dalam tepat 1 halaman A4 (tinggi maks 1118px pada lebar 794px)
+      const naturalH = clone.scrollHeight;
+      if (naturalH > 1118) {
+        const ratio = 1110 / naturalH;
+        clone.style.transformOrigin = 'top left';
+        clone.style.transform = `scale(${ratio.toFixed(4)})`;
+      }
+      clone.style.height = '1118px';
+
+      const opt = {
+        margin: 0,
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          width: 794,
+          height: 1118,
+          windowWidth: 794,
+          scrollX: 0,
+          scrollY: 0,
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      };
+
+      const worker = window.html2pdf().set(opt).from(clone).toPdf();
+      const pdf = await worker.get('pdf');
+      while (pdf.internal.getNumberOfPages() > 1) {
+        pdf.deletePage(pdf.internal.getNumberOfPages());
+      }
+      pdf.save(fileName);
+      showToast(`File ${fileName} berhasil diunduh.`);
+    } catch (err) {
+      showToast(`Gagal mengunduh PDF otomatis (${err.message}). Membuka dialog cetak...`);
+      window.print();
+    } finally {
+      if (host && host.parentNode) host.parentNode.removeChild(host);
+      $('btnDownloadPdf').disabled = false;
+      $('btnDownloadPdfText').textContent = prevBtnText;
+      if (triggerBtn && triggerBtn !== $('btnDownloadPdf')) {
+        triggerBtn.disabled = false;
+      }
+      isDownloadingPdf = false;
+    }
   }
 
   // Membentuk Payload JSON standar untuk Webhook n8n
@@ -455,6 +577,7 @@
     $('statusCheck').hidden = viewState !== 'success';
     $('statusErrorIcon').hidden = viewState !== 'error';
     $('statusCloseWrap').hidden = viewState === 'loading';
+    $('btnDownloadPdfAfterSend').hidden = viewState !== 'success';
 
     if (viewState === 'loading') {
       $('statusLabel').textContent = 'Mohon tunggu';
@@ -719,6 +842,12 @@
       closeModal('confirmSubmitModal');
       executeSubmission();
     });
+
+    // Tombol Download PDF langsung (di pratinjau A4 & di pop-up Berhasil Terkirim)
+    $('btnDownloadPdf').addEventListener('click', () => downloadPdfDirectly($('btnDownloadPdf')));
+    $('btnDownloadPdfAfterSend').addEventListener('click', () =>
+      downloadPdfDirectly($('btnDownloadPdfAfterSend'))
+    );
 
     // Modal Status Buffering / Berhasil Terkirim
     $('btnCloseStatusModal').addEventListener('click', () => closeModal('statusModal'));
